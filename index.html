@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Management System</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-blue: #2c3e50;
+            --secondary-blue: #3498db;
+            --accent-blue: #2980b9;
+            --light-blue: #ecf0f1;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --text-dark: #2c3e50;
+            --text-light: #7f8c8d;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-dark);
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            background: var(--primary-blue);
+            min-height: 100vh;
+            color: white;
+            transition: all 0.3s;
+        }
+
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            padding: 0.75rem 1rem;
+            margin: 0.125rem 0;
+            border-radius: 0.375rem;
+        }
+
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            color: white;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar .nav-link i {
+            width: 1.5rem;
+            text-align: center;
+        }
+
+        /* Professional Cards */
+        .professional-card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            border-left: 4px solid var(--secondary-blue);
+        }
+
+        .professional-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        .card-value {
+            color: var(--primary-blue);
+            font-weight: 700;
+        }
+
+        .card-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .icon-container {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            background: rgba(52, 152, 219, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--secondary-blue);
+            font-size: 1.5rem;
+        }
+
+        /* Quick Action Buttons */
+        .quick-action-btn {
+            background: white;
+            border: 2px dashed #e9ecef;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            color: var(--text-dark);
+        }
+
+        .quick-action-btn:hover {
+            background: var(--secondary-blue);
+            color: white;
+            border-color: var(--secondary-blue);
+            transform: translateY(-2px);
+        }
+
+        .action-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            background: rgba(52, 152, 219, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--secondary-blue);
+            margin: 0 auto;
+        }
+
+        .quick-action-btn:hover .action-icon {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+
+        /* Activity Feed */
+        .activity-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 1.25rem;
+            border-bottom: 1px solid #f1f3f4;
+            transition: background-color 0.2s ease;
+        }
+
+        .activity-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: #f8f9fa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            flex-shrink: 0;
+        }
+
+        .activity-content {
+            flex-grow: 1;
+        }
+
+        /* Header Styles */
+        .navbar-brand {
+            font-weight: 700;
+            color: var(--primary-blue);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--secondary-blue);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .professional-card .d-flex {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .icon-container {
+                margin-top: 1rem;
+                align-self: center;
+            }
+            
+            .quick-action-btn {
+                padding: 1rem !important;
+            }
+
+            .activity-item {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .activity-icon {
+                margin-right: 0;
+                margin-bottom: 1rem;
+            }
+        }
+
+        /* Chart Container */
+        .chart-container {
+            position: relative;
+            height: 250px;
+            width: 100%;
+        }
+
+        /* Custom Badges */
+        .badge-pending {
+            background-color: var(--warning);
+            color: white;
+        }
+
+        .badge-approved {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .badge-rejected {
+            background-color: var(--danger);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-building me-2"></i>HR Management System
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                            <div class="user-avatar me-2">AD</div>
+                            Admin User
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Profile</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Settings</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-3 col-lg-2 d-md-block sidebar bg-dark collapse">
+
+                <div class="position-sticky pt-3">
+                    <div class="text-center mb-4 p-3">
+                        <h4 class="text-white">HR Portal</h4>
+                        <small class="text-muted">v2.1.0</small>
+                    </div>
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="#">
+                                <i class="bi bi-speedometer2 me-2"></i>
+                                Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">
+                                <i class="bi bi-people me-2"></i>
+                                Employees
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">
+                                <i class="bi bi-calendar-event me-2"></i>
+                                Attendance
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">
+                                <i class="bi bi-cash-coin me-2"></i>
+                                Payroll
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">
+                                <i class="bi bi-clock-history me-2"></i>
+                                Time Tracking
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">
+                                <i class="bi bi-graph-up me-2"></i>
+                                Reports
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">
+                                <i class="bi bi-gear me-2"></i>
+                                Settings
+                            </a>
+                        </li>
+                    </ul>
+
+                
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+                <!-- Page Header -->
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom">
+                     <button class="btn btn-secondary me-2" id="toggleSidebar"><i class="bi bi-list"></i></button>
+                    <h1 class="h2">Dashboard Overview</h1>
+                    <div class="btn-toolbar mb-2 mb-md-0">
+                        <div class="btn-group me-2">
+                            <button type="button" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-download me-1"></i> Export
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-printer me-1"></i> Print
+                            </button>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-primary">
+                            <i class="bi bi-plus-circle me-1"></i> New Employee
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Statistics Cards -->
+                <div class="row mb-4">
+                    <div class="col-xl-3 col-md-6 mb-4">
+                        <div class="card professional-card h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <span class="card-label text-muted">TOTAL EMPLOYEES</span>
+                                        <h2 class="card-value mt-1 mb-0">247</h2>
+                                        <div class="card-trend mt-2">
+                                            <span class="badge bg-success">
+                                                <i class="bi bi-arrow-up"></i> 5.2%
+                                            </span>
+                                            <small class="text-muted ms-2">vs last month</small>
+                                        </div>
+                                    </div>
+                                    <div class="icon-container">
+                                        <i class="bi bi-people-fill"></i>
+                                    </div>
+                                </div>
+                                <div class="card-footer-stats mt-3">
+                                    <small class="text-muted">
+                                        <i class="bi bi-info-circle me-1"></i>
+                                        12 new hires this month
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-3 col-md-6 mb-4">
+                        <div class="card professional-card h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <span class="card-label text-muted">TODAY'S ATTENDANCE</span>
+                                        <h2 class="card-value mt-1 mb-0">218/247</h2>
+                                        <div class="progress mt-2" style="height: 6px;">
+                                            <div class="progress-bar bg-success" style="width: 88.3%"></div>
+                                        </div>
+                                    </div>
+                                    <div class="icon-container">
+                                        <i class="bi bi-person-check-fill"></i>
+                                    </div>
+                                </div>
+                                <div class="card-footer-stats mt-3">
+                                    <small class="text-danger">
+                                        <i class="bi bi-clock me-1"></i>
+                                        8 late arrivals
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-3 col-md-6 mb-4">
+                        <div class="card professional-card h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <span class="card-label text-muted">ON LEAVE</span>
+                                        <h2 class="card-value mt-1 mb-0">12</h2>
+                                        <div class="card-trend mt-2">
+                                            <span class="badge bg-warning">
+                                                4.9% of workforce
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="icon-container">
+                                        <i class="bi bi-airplane"></i>
+                                    </div>
+                                </div>
+                                <div class="card-footer-stats mt-3">
+                                    <small class="text-muted">
+                                        <i class="bi bi-calendar me-1"></i>
+                                        5 return tomorrow
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-3 col-md-6 mb-4">
+                        <div class="card professional-card h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <span class="card-label text-muted">OPEN POSITIONS</span>
+                                        <h2 class="card-value mt-1 mb-0">8</h2>
+                                        <div class="card-trend mt-2">
+                                            <span class="badge bg-danger">
+                                                <i class="bi bi-arrow-down"></i> 2 filled
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="icon-container">
+                                        <i class="bi bi-briefcase"></i>
+                                    </div>
+                                </div>
+                                <div class="card-footer-stats mt-3">
+                                    <small class="text-muted">
+                                        <i class="bi bi-clock-history me-1"></i>
+                                        15 applications pending
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions & Charts -->
+                <div class="row">
+                    <!-- Quick Actions -->
+                    <div class="col-lg-4 mb-4">
+                        <div class="card h-100">
+                            <div class="card-header bg-transparent border-bottom">
+                                <h5 class="card-title mb-0">
+                                    <i class="bi bi-lightning-fill me-2 text-warning"></i>
+                                    Quick Actions
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row g-3">
+                                    <div class="col-sm-6 col-lg-12 col-xl-6">
+                                        <button class="btn quick-action-btn w-100 h-100 py-4">
+                                            <div class="action-icon mb-3">
+                                                <i class="bi bi-person-plus-fill"></i>
+                                            </div>
+                                            <h6>Add Employee</h6>
+                                            <small class="text-muted">New hire onboarding</small>
+                                        </button>
+                                    </div>
+                                    <div class="col-sm-6 col-lg-12 col-xl-6">
+                                        <button class="btn quick-action-btn w-100 h-100 py-4">
+                                            <div class="action-icon mb-3">
+                                                <i class="bi bi-file-earmark-text-fill"></i>
+                                            </div>
+                                            <h6>Generate Reports</h6>
+                                            <small class="text-muted">Monthly analytics</small>
+                                        </button>
+                                    </div>
+                                    <div class="col-sm-6 col-lg-12 col-xl-6">
+                                        <button class="btn quick-action-btn w-100 h-100 py-4">
+                                            <div class="action-icon mb-3">
+                                                <i class="bi bi-calculator-fill"></i>
+                                            </div>
+                                            <h6>Process Payroll</h6>
+                                            <small class="text-muted">Due in 3 days</small>
+                                        </button>
+                                    </div>
+                                    <div class="col-sm-6 col-lg-12 col-xl-6">
+                                        <button class="btn quick-action-btn w-100 h-100 py-4">
+                                            <div class="action-icon mb-3">
+                                                <i class="bi bi-calendar-plus-fill"></i>
+                                            </div>
+                                            <h6>Manage Leave</h6>
+                                            <small class="text-muted">5 pending requests</small>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Department Distribution -->
+                    <div class="col-lg-8 mb-4">
+                        <div class="card h-100">
+                            <div class="card-header bg-transparent border-bottom d-flex justify-content-between align-items-center">
+                                <h5 class="card-title mb-0">Department Distribution</h5>
+                                <div class="dropdown">
+                                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                        This Month
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" href="#">This Week</a></li>
+                                        <li><a class="dropdown-item" href="#">This Month</a></li>
+                                        <li><a class="dropdown-item" href="#">This Quarter</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container">
+                                    <canvas id="departmentChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="row mt-4">
+                    <!-- Attendance Trend -->
+                    <div class="col-lg-8 mb-4">
+                        <div class="card h-100">
+                            <div class="card-header bg-transparent border-bottom">
+                                <h5 class="card-title mb-0">Attendance Trend</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container">
+                                    <canvas id="attendanceChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gender Distribution -->
+                    <div class="col-lg-4 mb-4">
+                        <div class="card h-100">
+                            <div class="card-header bg-transparent border-bottom">
+                                <h5 class="card-title mb-0">Gender Distribution</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container">
+                                    <canvas id="genderChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity & Upcoming Events -->
+                <div class="row mt-4">
+                    <!-- Recent Activity -->
+                    <div class="col-lg-8 mb-4">
+                        <div class="card activity-feed h-100">
+                            <div class="card-header bg-transparent border-bottom">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h5 class="card-title mb-0">
+                                        <i class="bi bi-activity me-2 text-primary"></i>
+                                        Recent Activity
+                                    </h5>
+                                    <span class="badge bg-primary">Live</span>
+                                </div>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="activity-list">
+                                    <!-- Activity Item -->
+                                    <div class="activity-item">
+                                        <div class="activity-icon">
+                                            <i class="bi bi-person-plus text-success"></i>
+                                        </div>
+                                        <div class="activity-content">
+                                            <div class="d-flex justify-content-between">
+                                                <h6 class="mb-1">New Employee Onboarded</h6>
+                                                <small class="text-muted">2 min ago</small>
+                                            </div>
+                                            <p class="mb-1">Sarah Johnson joined Marketing team</p>
+                                            <small class="text-muted">Position: Marketing Specialist</small>
+                                        </div>
+                                    </div>
+
+                                    <!-- Activity Item -->
+                                    <div class="activity-item">
+                                        <div class="activity-icon">
+                                            <i class="bi bi-calendar-x text-warning"></i>
+                                        </div>
+                                        <div class="activity-content">
+                                            <div class="d-flex justify-content-between">
+                                                <h6 class="mb-1">Leave Request Submitted</h6>
+                                                <small class="text-muted">15 min ago</small>
+                                            </div>
+                                            <p class="mb-1">John Smith requested vacation leave</p>
+                                            <small class="text-muted">Duration: 5 days • Status: <span class="text-warning">Pending</span></small>
+                                        </div>
+                                    </div>
+
+                                    <!-- Activity Item -->
+                                    <div class="activity-item">
+                                        <div class="activity-icon">
+                                            <i class="bi bi-cash-coin text-info"></i>
+                                        </div>
+                                        <div class="activity-content">
+                                            <div class="d-flex justify-content-between">
+                                                <h6 class="mb-1">Payroll Processed</h6>
+                                                <small class="text-muted">1 hour ago</small>
+                                            </div>
+                                            <p class="mb-1">Monthly payroll for 247 employees completed</p>
+                                            <small class="text-muted">Total: $347,890 • Status: <span class="text-success">Completed</span></small>
+                                        </div>
+                                    </div>
+
+                                    <!-- Activity Item -->
+                                    <div class="activity-item">
+                                        <div class="activity-icon">
+                                            <i class="bi bi-exclamation-triangle text-danger"></i>
+                                        </div>
+                                        <div class="activity-content">
+                                            <div class="d-flex justify-content-between">
+                                                <h6 class="mb-1">Attendance Alert</h6>
+                                                <small class="text-muted">2 hours ago</small>
+                                            </div>
+                                            <p class="mb-1">3 employees have not checked in today</p>
+                                            <small class="text-muted">Follow up required</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Upcoming Events -->
+                    <div class="col-lg-4 mb-4">
+                        <div class="card h-100">
+                            <div class="card-header bg-transparent border-bottom">
+                                <h5 class="card-title mb-0">
+                                    <i class="bi bi-calendar-event me-2 text-primary"></i>
+                                    Upcoming Events
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="list-group list-group-flush">
+                                    <div class="list-group-item d-flex justify-content-between align-items-center border-0 px-0">
+                                        <div>
+                                            <h6 class="mb-1">Team Building</h6>
+                                            <small class="text-muted">Tomorrow • 10:00 AM</small>
+                                        </div>
+                                        <span class="badge bg-primary rounded-pill">25</span>
+                                    </div>
+                                    <div class="list-group-item d-flex justify-content-between align-items-center border-0 px-0">
+                                        <div>
+                                            <h6 class="mb-1">HR Policy Review</h6>
+                                            <small class="text-muted">Oct 15 • 2:00 PM</small>
+                                        </div>
+                                        <span class="badge bg-secondary rounded-pill">12</span>
+                                    </div>
+                                    <div class="list-group-item d-flex justify-content-between align-items-center border-0 px-0">
+                                        <div>
+                                            <h6 class="mb-1">Performance Reviews</h6>
+                                            <small class="text-muted">Starts Oct 20</small>
+                                        </div>
+                                        <span class="badge bg-warning rounded-pill">8</span>
+                                    </div>
+                                    <div class="list-group-item d-flex justify-content-between align-items-center border-0 px-0">
+                                        <div>
+                                            <h6 class="mb-1">Training Session</h6>
+                                            <small class="text-muted">Oct 25 • 9:00 AM</small>
+                                        </div>
+                                        <span class="badge bg-info rounded-pill">18</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script src="assetes/js/main.js"></script>
+</body>
+</html>
